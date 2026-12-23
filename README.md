@@ -33,7 +33,6 @@ This project conducts a rigorous offline statistical audit of consumer lending M
 - **Fairness Metrics**: Demographic parity, equalized odds, predictive parity, and disparate impact ratio across income and geographic segments
 - **Causal Inference**: Difference-in-Differences (DiD) and Instrumental Variable (IV) estimation to distinguish causal default predictors from spurious correlates
 - **Bayesian Uncertainty Quantification**: Posterior credible intervals on fairness gaps and model coefficients to assess statistical robustness of bias findings
-- **Agentic Tooling (Claude Code)**: Accelerated EDA, model diagnostics, and iterative code development
 
 The final deliverable includes clear visualizations and written recommendations for model recalibration to reduce bias while maintaining predictive accuracy.
 
@@ -354,7 +353,6 @@ The audit generates 8+ publication-quality plots:
 | Bayesian | PyMC, ArviZ |
 | Data | pandas, NumPy |
 | Visualization | matplotlib, seaborn |
-| Agentic Tooling | Claude Code |
 | Testing | pytest |
 
 ---
@@ -378,5 +376,4 @@ This project is licensed under the MIT License — see [LICENSE](LICENSE) for de
 ## Acknowledgments
 
 - [LendingClub](https://www.lendingclub.com/) for publicly available loan data
-- Anthropic's Claude Code for accelerated development workflow
 - Academic references: Hardt et al. (2016) "Equality of Opportunity in Supervised Learning", Angrist & Pischke "Mostly Harmless Econometrics"
