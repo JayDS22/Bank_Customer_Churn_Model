@@ -41,99 +41,54 @@ The final deliverable includes clear visualizations and written recommendations 
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                    CONSUMER LENDING FAIRNESS AUDIT                      │
-│                         System Architecture                             │
-└─────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    src["lending_club.csv<br/>LendingClub CSV"] --> load[Data Loader]
+    load --> clean[Cleaner]
+    clean --> feat["Feature Engineering<br/>income bins, geo regions, derived ratios"]
+    clean --> seg["Segment Tagging<br/>income_group, state_region, urban_rural"]
 
-┌──────────────┐    ┌──────────────────────────────────────────────────┐
-│  DATA LAYER  │    │                                                  │
-│              │    │  LendingClub CSV ──► Data Loader ──► Cleaner     │
-│  (Raw Input) │───►│       │                                │         │
-│              │    │       ▼                                ▼         │
-│  lending_    │    │  Feature Engineering    Segment Tagging          │
-│  club.csv    │    │  (income bins,         (income_group,           │
-│              │    │   geo regions,          state_region,            │
-│              │    │   derived ratios)       urban_rural)             │
-└──────────────┘    └──────────────┬──────────────┬────────────────────┘
-                                   │              │
-                    ┌──────────────▼──────────────▼────────────────────┐
-                    │           ANALYSIS LAYER                         │
-                    │                                                  │
-                    │  ┌─────────────────────────────────────────┐     │
-                    │  │  1. BASELINE MODEL (Python)             │     │
-                    │  │     • Logistic Regression / XGBoost     │     │
-                    │  │     • 5-Fold Stratified CV              │     │
-                    │  │     • AUC-ROC, Precision, Recall        │     │
-                    │  └─────────────┬───────────────────────────┘     │
-                    │                │                                  │
-                    │  ┌─────────────▼───────────────────────────┐     │
-                    │  │  2. FAIRNESS AUDIT (Python)             │     │
-                    │  │     • Demographic Parity                │     │
-                    │  │     • Equalized Odds                    │     │
-                    │  │     • Predictive Parity                 │     │
-                    │  │     • Disparate Impact Ratio            │     │
-                    │  │     Segments: income_group, state_region│     │
-                    │  └─────────────┬───────────────────────────┘     │
-                    │                │                                  │
-                    │  ┌─────────────▼───────────────────────────┐     │
-                    │  │  3. CAUSAL INFERENCE (R + Python)       │     │
-                    │  │     • Difference-in-Differences (DiD)   │     │
-                    │  │     • Instrumental Variables (IV / 2SLS)│     │
-                    │  │     • Refutation tests                  │     │
-                    │  └─────────────┬───────────────────────────┘     │
-                    │                │                                  │
-                    │  ┌─────────────▼───────────────────────────┐     │
-                    │  │  4. BAYESIAN ANALYSIS (Python/PyMC)     │     │
-                    │  │     • Posterior credible intervals       │     │
-                    │  │     • Fairness gap uncertainty           │     │
-                    │  │     • Coefficient stability              │     │
-                    │  └─────────────┬───────────────────────────┘     │
-                    │                │                                  │
-                    └────────────────┼────────────────────────────────┘
-                                     │
-                    ┌────────────────▼────────────────────────────────┐
-                    │           OUTPUT LAYER                           │
-                    │                                                  │
-                    │  ┌──────────┐ ┌───────────┐ ┌────────────────┐  │
-                    │  │ Fairness │ │  Causal   │ │   Bayesian     │  │
-                    │  │ Plots    │ │  Effect   │ │   Posterior    │  │
-                    │  │ (8+)     │ │  Tables   │ │   Plots        │  │
-                    │  └──────────┘ └───────────┘ └────────────────┘  │
-                    │                                                  │
-                    │  ┌──────────────────────────────────────────┐    │
-                    │  │  RECOMMENDATIONS REPORT                 │    │
-                    │  │  • Bias-reduction recalibration steps    │    │
-                    │  │  • Feature audit (causal vs. proxy)      │    │
-                    │  │  • Accuracy-fairness tradeoff analysis   │    │
-                    │  └──────────────────────────────────────────┘    │
-                    └─────────────────────────────────────────────────┘
+    feat --> a1
+    seg --> a1
 
-┌─────────────────────────────────────────────────────────────────────────┐
-│  TOOLING: Python 3.9+ │ R 4.0+ │ PyMC/ArviZ │ scikit-learn │ XGBoost │
-│          pandas │ matplotlib │ seaborn │ linearmodels │ Claude Code    │
-└─────────────────────────────────────────────────────────────────────────┘
+    subgraph analysis ["Analysis Layer"]
+        direction TB
+        a1["1. Baseline Model<br/>Logistic Regression / XGBoost<br/>5-fold Stratified CV, AUC-ROC"]
+        a2["2. Fairness Audit<br/>Demographic Parity, Equalized Odds<br/>Predictive Parity, Disparate Impact<br/>Segments: income_group, state_region"]
+        a3["3. Causal Inference (R + Python)<br/>DiD, IV / 2SLS, Refutation tests"]
+        a4["4. Bayesian Analysis (PyMC)<br/>Posterior CIs, fairness gap uncertainty<br/>Coefficient stability"]
+        a1 --> a2 --> a3 --> a4
+    end
+
+    a4 --> out
+
+    subgraph out ["Output Layer"]
+        direction LR
+        o1["Fairness Plots<br/>(8+)"]
+        o2["Causal Effect<br/>Tables"]
+        o3["Bayesian<br/>Posterior Plots"]
+    end
+
+    out --> rec["Recommendations Report<br/>Bias-reduction recalibration steps<br/>Feature audit (causal vs. proxy)<br/>Accuracy-fairness tradeoff analysis"]
 ```
+
+**Tooling:** Python 3.9+, R 4.0+, PyMC / ArviZ, scikit-learn, XGBoost, pandas, matplotlib, seaborn, linearmodels, Claude Code.
 
 ### Pipeline Flow
 
-```
-Data Ingestion ──► Feature Engineering ──► Train/Test Split
-                                                │
-                        ┌───────────────────────┤
-                        ▼                       ▼
-                  Baseline Model          Fairness Audit
-                  (Logistic/XGB)         (4 metrics × N segments)
-                        │                       │
-                        ▼                       ▼
-                  Causal Inference        Bayesian Uncertainty
-                  (DiD + IV)             (PyMC posterior)
-                        │                       │
-                        └───────────┬───────────┘
-                                    ▼
-                          Integrated Report
-                          + Recommendations
+```mermaid
+flowchart TD
+    ing[Data Ingestion] --> feat[Feature Engineering]
+    feat --> split[Train / Test Split]
+
+    split --> base["Baseline Model<br/>Logistic / XGB"]
+    split --> fair["Fairness Audit<br/>4 metrics x N segments"]
+
+    base --> cause["Causal Inference<br/>DiD + IV"]
+    fair --> bayes["Bayesian Uncertainty<br/>PyMC posterior"]
+
+    cause --> rpt["Integrated Report<br/>+ Recommendations"]
+    bayes --> rpt
 ```
 
 ---
